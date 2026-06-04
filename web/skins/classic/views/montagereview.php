@@ -139,8 +139,9 @@ $framesSql = '
 
 $monitor_ids_sql = '';
 if ( !empty($user['MonitorIds']) ) {
-  $eventsSql .= ' AND E.MonitorId IN ('.$user['MonitorIds'].')';
-  $framesSql .= ' AND E.MonitorId IN ('.$user['MonitorIds'].')';
+  $sanitized_ids = implode(',', array_map('intval', explode(',', $user['MonitorIds'])));
+  $eventsSql .= ' AND E.MonitorId IN ('.$sanitized_ids.')';
+  $framesSql .= ' AND E.MonitorId IN ('.$sanitized_ids.')';
 }
 if ( count($selected_monitor_ids) ) {
   $monitor_ids_sql = ' IN (' . implode(',',$selected_monitor_ids).')';

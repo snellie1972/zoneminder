@@ -136,7 +136,8 @@ $eventIdsSql = 'SELECT E.Id FROM Events AS E INNER JOIN Monitors AS M ON (E.Moni
 $eventsValues = array();
 
 if ( !empty($user['MonitorIds']) ) {
-  $monFilterSql = ' AND MonitorId IN ('.$user['MonitorIds'].')';
+  $monitor_ids = array_map('intval', explode(',', $user['MonitorIds']));
+  $monFilterSql = ' AND MonitorId IN ('.implode(',', $monitor_ids).')';
 
   $rangeSql .= $monFilterSql;
   $eventsSql .= $monFilterSql;
