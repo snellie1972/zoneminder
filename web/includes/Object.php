@@ -85,6 +85,18 @@ class ZM_Object {
     }
   }
 
+  public static function find($parameters = array(), $options = array()) {
+    return self::_find(static::class, $parameters, $options);
+  }
+
+  public static function find_one($parameters = array(), $options = array()) {
+    return self::_find_one(static::class, $parameters, $options);
+  }
+
+  public static function clear_cache() {
+    return self::_clear_cache(static::class);
+  }
+
   public static function _find($class, $parameters = null, $options = null ) {
     $table = $class::$table;
     $filters = array();

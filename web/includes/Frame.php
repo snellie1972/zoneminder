@@ -16,14 +16,6 @@ class Frame extends ZM_Object {
     'Score' => 0,
   );
 
-  public static function find( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
-
   public function Storage() {
     return $this->Event()->Storage();
   }

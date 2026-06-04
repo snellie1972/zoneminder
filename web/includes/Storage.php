@@ -18,14 +18,6 @@ class Storage extends ZM_Object {
     'DoDelete'  => 1,
     'Enabled'   => 1,
   );
-  public static function find($parameters = array(), $options = array()) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one($parameters = array(), $options = array()) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
-
   public function Path($new=null) {
     if ( $new ) $this->{'Path'} = $new;
     if ( isset($this->{'Path'}) and ( $this->{'Path'} != '' ) ) {
