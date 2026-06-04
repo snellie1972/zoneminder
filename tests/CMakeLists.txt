@@ -15,10 +15,14 @@ set(TEST_SOURCES
   zm_box.cpp
   zm_comms.cpp
   zm_crypt.cpp
+  zm_exception.cpp
   zm_font.cpp
+  zm_line.cpp
+  zm_mem_utils.cpp
   zm_poly.cpp
   zm_utils.cpp
-  zm_vector2.cpp)
+  zm_vector2.cpp
+  zm_zone_stats.cpp)
 
 add_executable(tests main.cpp ${TEST_SOURCES})
 
