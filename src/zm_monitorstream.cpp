@@ -898,7 +898,9 @@ void MonitorStream::SingleImage(int scale) {
       "Content-Length: %d\r\n"
       "Content-Type: image/jpeg\r\n\r\n",
       img_buffer_size);
-  fwrite(img_buffer, img_buffer_size, 1, stdout);
+  if (fwrite(img_buffer, img_buffer_size, 1, stdout) != 1) {
+    Error("Unable to write image data to stdout: %s", strerror(errno));
+  }
 }  // end void MonitorStream::SingleImage(int scale)
 
 void MonitorStream::SingleImageRaw(int scale) {
@@ -919,7 +921,9 @@ void MonitorStream::SingleImageRaw(int scale) {
       "Content-Length: %u\r\n"
       "Content-Type: image/x-rgb\r\n\r\n",
       snap_image->Size());
-  fwrite(snap_image->Buffer(), snap_image->Size(), 1, stdout);
+  if (fwrite(snap_image->Buffer(), snap_image->Size(), 1, stdout) != 1) {
+    Error("Unable to write raw image data to stdout: %s", strerror(errno));
+  }
 }  // end void MonitorStream::SingleImageRaw(int scale)
 
 #ifdef HAVE_ZLIB_H
@@ -945,6 +949,8 @@ void MonitorStream::SingleImageZip(int scale) {
       "Content-Length: %lu\r\n"
       "Content-Type: image/x-rgbz\r\n\r\n",
       img_buffer_size);
-  fwrite(img_buffer, img_buffer_size, 1, stdout);
+  if (fwrite(img_buffer, img_buffer_size, 1, stdout) != 1) {
+    Error("Unable to write zipped image data to stdout: %s", strerror(errno));
+  }
 }  // end void MonitorStream::SingleImageZip(int scale)
 #endif // HAVE_ZLIB_H

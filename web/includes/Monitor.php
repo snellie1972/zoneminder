@@ -467,11 +467,13 @@ public static function getStatuses() {
       $context = stream_context_create();
       try {
         $result = file_get_contents($url, false, $context);
-        if ($result === FALSE) { /* Handle error */
+        if ($result === FALSE) {
           Error("Error restarting zmc using $url");
+          return;
         }
       } catch (Exception $e) {
-        Error("Except $e thrown trying to restart zmc");
+        Error("Exception thrown trying to restart zmc: ".$e->getMessage());
+        return;
       }
     } else {
       Error('Server not assigned to Monitor in a multi-server setup. Please assign a server to the Monitor.');
@@ -763,6 +765,10 @@ public static function getStatuses() {
         }
         Debug('Result '.$result);
         $json = json_decode($result, true);
+        if (!is_array($json) || !isset($json['status'])) {
+          Error('Failed to decode alarm status from '.$url.': '.print_r($result, true));
+          return false;
+        }
         return $json['status'];
 
       } catch (Exception $e) {

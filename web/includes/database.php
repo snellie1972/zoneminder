@@ -203,6 +203,10 @@ function dbFetchAll($sql, $col=false, $params=NULL) {
 
 function dbFetchAssoc($sql, $indexCol, $dataCol=false) {
   $result = dbQuery($sql);
+  if ( !$result ) {
+    ZM\Error("SQL-ERR dbFetchAssoc no result, statement was '".$sql."'");
+    return array();
+  }
 
   $dbRows = array();
   while( $dbRow = $result->fetch(PDO::FETCH_ASSOC) )
@@ -226,6 +230,10 @@ function dbFetchNext($result, $col=false) {
 
 function dbNumRows( $sql ) {
   $result = dbQuery($sql);
+  if ( !$result ) {
+    ZM\Error("SQL-ERR dbNumRows no result, statement was '".$sql."'");
+    return 0;
+  }
   return $result->rowCount();
 }
 
@@ -270,6 +278,10 @@ function getTableColumns( $table, $asString=1 ) {
 
 function getTableAutoInc( $table ) {
   $row = dbFetchOne('SHOW TABLE status WHERE Name=?', NULL, array($table));
+  if ( !$row ) {
+    ZM\Error("Unable to get Auto_increment for table '$table'");
+    return 0;
+  }
   return $row['Auto_increment'];
 }
 
