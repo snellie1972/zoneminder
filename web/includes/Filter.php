@@ -293,11 +293,13 @@ class Filter extends ZM_Object {
         $context  = stream_context_create($options);
         try {
           $result = file_get_contents($url, false, $context);
-          if ( $result === FALSE ) { /* Handle error */
+          if ( $result === FALSE ) {
             Error("Error restarting zmfilter.pl using $url");
+            return;
           }
         } catch ( Exception $e ) {
-          Error("Except $e thrown trying to restart zmfilter");
+          Error("Exception thrown trying to restart zmfilter: ".$e->getMessage());
+          return;
         }
       } # end if local or remote
     } # end foreach erver

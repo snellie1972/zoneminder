@@ -207,6 +207,7 @@ class Event extends ZM_Object {
       dbQuery('DELETE FROM Events WHERE Id = ?', array($this->{'Id'}));
       $dbConn->commit();
     } catch (PDOException $e) {
+      Error('Database error during Event delete: '.$e->getMessage());
       $dbConn->rollback();
     } catch (Exception $e) {
       Error($e->getMessage());
@@ -535,14 +536,19 @@ class Event extends ZM_Object {
       $context  = stream_context_create($options);
       try {
         $result = file_get_contents($url, false, $context);
-        if ($result === FALSE) { /* Handle error */
-          Error("Error restarting zmc using $url");
+        if ($result === FALSE) {
+          Error("Error fetching event file_exists data from $url");
+          return false;
         }
-        $event_data = json_decode($result,true);
-        Debug(print_r($event_data['event']['Event'],1));
+        $event_data = json_decode($result, true);
+        if (!is_array($event_data) || !isset($event_data['event']['Event']['fileExists'])) {
+          Error('Failed to decode event data from '.$url.': '.print_r($result, true));
+          return false;
+        }
+        Debug(print_r($event_data['event']['Event'], 1));
         return $event_data['event']['Event']['fileExists'];
       } catch ( Exception $e ) {
-        Error("Except $e thrown trying to get event data");
+        Error("Exception thrown trying to get event data: ".$e->getMessage());
       }
     } # end if not local
     return false;
@@ -583,14 +589,19 @@ class Event extends ZM_Object {
       $context = stream_context_create($options);
       try {
         $result = file_get_contents($url, false, $context);
-        if ( $result === FALSE ) { /* Handle error */
-          Error("Error restarting zmc using $url");
+        if ( $result === FALSE ) {
+          Error("Error fetching event file_size data from $url");
+          return 0;
         }
-        $event_data = json_decode($result,true);
+        $event_data = json_decode($result, true);
+        if (!is_array($event_data) || !isset($event_data['event']['Event']['fileSize'])) {
+          Error('Failed to decode event data from '.$url.': '.print_r($result, true));
+          return 0;
+        }
         Debug(print_r($event_data['event']['Event'], 1));
         return $event_data['event']['Event']['fileSize'];
       } catch ( Exception $e ) {
-        Error("Except $e thrown trying to get event data");
+        Error("Exception thrown trying to get event data: ".$e->getMessage());
       }
     } # end if not local
     return 0;

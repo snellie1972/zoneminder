@@ -47,7 +47,10 @@ function migrateHash($user, $pass) {
     $bcrypt_hash = password_hash($pass, PASSWORD_BCRYPT);
     //ZM\Info ("hased bcrypt $pass is $bcrypt_hash");
     $update_password_sql = 'UPDATE Users SET Password=\''.$bcrypt_hash.'\' WHERE Username=\''.$user.'\'';
-    dbQuery($update_password_sql);
+    if (!dbQuery($update_password_sql)) {
+      ZM\Error("Failed to migrate password hash for user $user");
+      return;
+    }
     # Since password field has changed, existing auth_hash is no longer valid
     generateAuthHash(ZM_AUTH_HASH_IPS, true);
   } else {

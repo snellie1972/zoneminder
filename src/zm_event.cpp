@@ -133,6 +133,10 @@ Event::Event(
       storage->SchemeString().c_str()
       );
   id = zmDbDoInsert(sql);
+  if (!id) {
+    Error("Failed to insert new Event into database");
+    return;
+  }
 
   thread_ = std::thread(&Event::Run, this);
 }
