@@ -97,6 +97,24 @@ class ZM_Object {
     return self::_clear_cache(static::class);
   }
 
+  protected function belongsTo($class, $fk_field = null) {
+    if ($fk_field === null) {
+      $short = (new \ReflectionClass($class))->getShortName();
+      $fk_field = $short . 'Id';
+    }
+    $cache_key = '_belongs_to_' . $fk_field;
+    if (!property_exists($this, $cache_key)) {
+      $this->{$cache_key} = null;
+      if (isset($this->{$fk_field}) && $this->{$fk_field}) {
+        $this->{$cache_key} = $class::find_one(array('Id' => $this->{$fk_field}));
+      }
+      if (!$this->{$cache_key}) {
+        $this->{$cache_key} = new $class();
+      }
+    }
+    return $this->{$cache_key};
+  }
+
   public static function _find($class, $parameters = null, $options = null ) {
     $table = $class::$table;
     $filters = array();

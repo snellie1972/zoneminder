@@ -68,12 +68,7 @@ class Event extends ZM_Object {
   }
 
   public function Monitor() {
-    if ( isset($this->{'MonitorId'}) ) {
-      $Monitor = Monitor::find_one(array('Id'=>$this->{'MonitorId'}));
-      if ( $Monitor )
-        return $Monitor;
-    }
-    return new Monitor();
+    return $this->belongsTo('ZM\Monitor');
   }
 
   public function Time() {

@@ -130,20 +130,7 @@ class Storage extends ZM_Object {
   } // end function event_disk_space
 
   public function Server() {
-    if ( ! property_exists($this, 'Server') ) {
-      if ( property_exists($this, 'ServerId') ) {
-        $this->{'Server'} = Server::find_one(array('Id'=>$this->{'ServerId'}));
-
-        if ( !$this->{'Server'} ) {
-          if ( $this->{'ServerId'} )
-            Error('No Server record found for server id ' . $this->{'ServerId'});
-          $this->{'Server'} = new Server();
-        }
-      } else {
-        $this->{'Server'} = new Server();
-      }
-    }
-    return $this->{'Server'};
+    return $this->belongsTo('ZM\Server');
   }
 
 } // end class Storage

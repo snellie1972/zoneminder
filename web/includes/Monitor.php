@@ -265,25 +265,11 @@ public static function getStatuses() {
   );
 
   public function Control() {
-    if (!property_exists($this, 'Control')) {
-      if ($this->ControlId())
-        $this->{'Control'} = Control::find_one(array('Id'=>$this->{'ControlId'}));
-
-      if (!(property_exists($this, 'Control') and $this->{'Control'}))
-        $this->{'Control'} = new Control();
-    }
-    return $this->{'Control'};
+    return $this->belongsTo('ZM\Control');
   }
 
   public function Server() {
-    if (!property_exists($this, 'Server')) {
-      if ($this->ServerId())
-        $this->{'Server'} = Server::find_one(array('Id'=>$this->{'ServerId'}));
-      if (!property_exists($this, 'Server')) {
-        $this->{'Server'} = new Server();
-      }
-    }
-    return $this->{'Server'};
+    return $this->belongsTo('ZM\Server');
   }
 
   public function __call($fn, array $args) {
