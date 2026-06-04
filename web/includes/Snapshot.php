@@ -14,14 +14,6 @@ class Snapshot extends ZM_Object {
     'Description' => '',
   );
 
-  public static function find( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
-
   public function Event() {
     return new Event( $this->{'EventId'} );
   }
@@ -55,12 +47,5 @@ class Snapshot_Event extends ZM_Object {
     'EventId' => 0,
     'SnapshotId' => 0,
   );
-  public static function find( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
 } # end class Snapshot_Event
 ?>

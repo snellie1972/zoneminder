@@ -85,6 +85,36 @@ class ZM_Object {
     }
   }
 
+  public static function find($parameters = array(), $options = array()) {
+    return self::_find(static::class, $parameters, $options);
+  }
+
+  public static function find_one($parameters = array(), $options = array()) {
+    return self::_find_one(static::class, $parameters, $options);
+  }
+
+  public static function clear_cache() {
+    return self::_clear_cache(static::class);
+  }
+
+  protected function belongsTo($class, $fk_field = null) {
+    if ($fk_field === null) {
+      $short = (new \ReflectionClass($class))->getShortName();
+      $fk_field = $short . 'Id';
+    }
+    $cache_key = '_belongs_to_' . $fk_field;
+    if (!property_exists($this, $cache_key)) {
+      $this->{$cache_key} = null;
+      if (isset($this->{$fk_field}) && $this->{$fk_field}) {
+        $this->{$cache_key} = $class::find_one(array('Id' => $this->{$fk_field}));
+      }
+      if (!$this->{$cache_key}) {
+        $this->{$cache_key} = new $class();
+      }
+    }
+    return $this->{$cache_key};
+  }
+
   public static function _find($class, $parameters = null, $options = null ) {
     $table = $class::$table;
     $filters = array();

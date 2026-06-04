@@ -39,21 +39,6 @@ class Event extends ZM_Object {
     'Scheme' => 0,
     'Locked' => 0,
 );
-  public static function find( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
-
-  public static function clear_cache() {
-    return ZM_Object::_clear_cache(get_class());
-  }
-  public function remove_from_cache() {
-    return ZM_Object::_remove_from_cache(get_class(), $this);
-  }
-
   public function Storage( $new = null ) {
     if ( $new ) {
       $this->{'Storage'} = $new;
@@ -83,12 +68,7 @@ class Event extends ZM_Object {
   }
 
   public function Monitor() {
-    if ( isset($this->{'MonitorId'}) ) {
-      $Monitor = Monitor::find_one(array('Id'=>$this->{'MonitorId'}));
-      if ( $Monitor )
-        return $Monitor;
-    }
-    return new Monitor();
+    return $this->belongsTo('ZM\Monitor');
   }
 
   public function Time() {

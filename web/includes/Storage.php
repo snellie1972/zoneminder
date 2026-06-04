@@ -18,14 +18,6 @@ class Storage extends ZM_Object {
     'DoDelete'  => 1,
     'Enabled'   => 1,
   );
-  public static function find($parameters = array(), $options = array()) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one($parameters = array(), $options = array()) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
-
   public function Path($new=null) {
     if ( $new ) $this->{'Path'} = $new;
     if ( isset($this->{'Path'}) and ( $this->{'Path'} != '' ) ) {
@@ -138,20 +130,7 @@ class Storage extends ZM_Object {
   } // end function event_disk_space
 
   public function Server() {
-    if ( ! property_exists($this, 'Server') ) {
-      if ( property_exists($this, 'ServerId') ) {
-        $this->{'Server'} = Server::find_one(array('Id'=>$this->{'ServerId'}));
-
-        if ( !$this->{'Server'} ) {
-          if ( $this->{'ServerId'} )
-            Error('No Server record found for server id ' . $this->{'ServerId'});
-          $this->{'Server'} = new Server();
-        }
-      } else {
-        $this->{'Server'} = new Server();
-      }
-    }
-    return $this->{'Server'};
+    return $this->belongsTo('ZM\Server');
   }
 
 } // end class Storage

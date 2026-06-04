@@ -107,12 +107,37 @@ class Control extends ZM_Object {
     'Protocol' => NULL
     );
 
-  public static function find( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
+  private function resolveCapabilityRoot($capability) {
+    $lower = lcfirst($capability);
+    $canCon = 'Can'.$capability.'Con';
+    $canRel = 'Can'.$capability.'Rel';
+    $canAbs = 'Can'.$capability.'Abs';
+
+    if ($this->$canCon()) {
+      return $lower.'Con';
+    } else if ($this->$canRel()) {
+      return $lower.'Rel';
+    } else if ($this->$canAbs()) {
+      return $lower.'Abs';
+    }
+    Error("No $lower type selected. Please select Continuous, Relative, Absolute");
+    return '';
   }
 
-  public static function find_one( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
+  private function addCapabilityCommands(&$cmds, $capability, $actions, $extras = array()) {
+    $can = 'Can'.$capability;
+    if (!$this->$can()) return;
+
+    $root = $this->resolveCapabilityRoot($capability);
+    $lower = lcfirst($capability);
+    $cmds[$capability.'Root'] = $root;
+
+    foreach ($actions as $suffix) {
+      $cmds[$capability.$suffix] = $root.$suffix;
+    }
+    foreach ($extras as $key => $value) {
+      $cmds[$key] = $value;
+    }
   }
 
   public function commands() {
@@ -127,93 +152,25 @@ class Control extends ZM_Object {
     $cmds['PresetGoto'] = 'presetGoto';
     $cmds['PresetHome'] = 'presetHome';
 
-    if ( $this->CanZoom() ) {
-      if ( $this->CanZoomCon() ) {
-        $cmds['ZoomRoot'] = 'zoomCon';
-      } else if ( $this->CanZoomRel() ) {
-        $cmds['ZoomRoot'] = 'zoomRel';
-      } else if ( $this->CanZoomAbs() ) {
-        $cmds['ZoomRoot'] = 'zoomAbs';
-      } else {
-        $cmds['ZoomRoot'] = '';
-        Error('No zoom type selected. Please select Continuous, Relative, Absolute');
-      }
-      $cmds['ZoomTele'] = $cmds['ZoomRoot'].'Tele';
-      $cmds['ZoomWide'] = $cmds['ZoomRoot'].'Wide';
-      $cmds['ZoomStop'] = 'zoomStop';
-      $cmds['ZoomAuto'] = 'zoomAuto';
-      $cmds['ZoomMan'] = 'zoomMan';
-    }
+    $this->addCapabilityCommands($cmds, 'Zoom',
+      array('Tele', 'Wide'),
+      array('ZoomStop'=>'zoomStop', 'ZoomAuto'=>'zoomAuto', 'ZoomMan'=>'zoomMan'));
 
-    if ( $this->CanFocus() ) {
-      if ( $this->CanFocusCon() ) {
-        $cmds['FocusRoot'] = 'focusCon';
-      } else if ( $this->CanFocusRel() ) {
-        $cmds['FocusRoot'] = 'focusRel';
-      } else if ( $this->CanFocusAbs() ) {
-        $cmds['FocusRoot'] = 'focusAbs';
-      } else {
-        $cmds['FocusRoot'] = '';
-        Error('No focus type selected. Please select Continuous, Relative, Absolute');
-      }
-      $cmds['FocusFar'] = $cmds['FocusRoot'].'Far';
-      $cmds['FocusNear'] = $cmds['FocusRoot'].'Near';
-      $cmds['FocusStop'] = 'focusStop';
-      $cmds['FocusAuto'] = 'focusAuto';
-      $cmds['FocusMan'] = 'focusMan';
-    }
+    $this->addCapabilityCommands($cmds, 'Focus',
+      array('Far', 'Near'),
+      array('FocusStop'=>'focusStop', 'FocusAuto'=>'focusAuto', 'FocusMan'=>'focusMan'));
 
-    if ( $this->CanIris() ) {
-      if ( $this->CanIrisCon() ) {
-        $cmds['IrisRoot'] = 'irisCon';
-      } else if ( $this->CanIrisRel() ) {
-        $cmds['IrisRoot'] = 'irisRel';
-      } else if ( $this->CanIrisAbs() ) {
-        $cmds['IrisRoot'] = 'irisAbs';
-      } else {
-        $cmds['IrisRoot'] = '';
-        Error('No iris type selected. Please select Continuous, Relative, Absolute');
-      }
-      $cmds['IrisOpen'] = $cmds['IrisRoot'].'Open';
-      $cmds['IrisClose'] = $cmds['IrisRoot'].'Close';
-      $cmds['IrisStop'] = 'irisStop';
-      $cmds['IrisAuto'] = 'irisAuto';
-      $cmds['IrisMan'] = 'irisMan';
-    }
+    $this->addCapabilityCommands($cmds, 'Iris',
+      array('Open', 'Close'),
+      array('IrisStop'=>'irisStop', 'IrisAuto'=>'irisAuto', 'IrisMan'=>'irisMan'));
 
-    if ( $this->CanWhite() ) {
-      if ( $this->CanWhiteCon() ) {
-        $cmds['WhiteRoot'] = 'whiteCon';
-      } else if ( $this->CanWhiteRel() ) {
-        $cmds['WhiteRoot'] = 'whiteRel';
-      } else if ( $this->CanWhiteAbs() ) {
-        $cmds['WhiteRoot'] = 'whiteAbs';
-      } else {
-        Error('No White type selected. Please select Continuous, Relative, Absolute');
-        $cmds['WhiteRoot'] = '';
-      }
-      $cmds['WhiteIn'] = $cmds['WhiteRoot'].'In';
-      $cmds['WhiteOut'] = $cmds['WhiteRoot'].'Out';
-      $cmds['WhiteAuto'] = 'whiteAuto';
-      $cmds['WhiteMan'] = 'whiteMan';
-    }
+    $this->addCapabilityCommands($cmds, 'White',
+      array('In', 'Out'),
+      array('WhiteAuto'=>'whiteAuto', 'WhiteMan'=>'whiteMan'));
 
-    if ( $this->CanGain() ) {
-      if ( $this->CanGainCon() ) {
-        $cmds['GainRoot'] = 'gainCon';
-      } else if ( $this->CanGainRel() ) {
-        $cmds['GainRoot'] = 'gainRel';
-      } else if ( $this->CanGainAbs() ) {
-        $cmds['GainRoot'] = 'gainAbs';
-      } else {
-        Error('No Gain type selected');
-        $cmds['GainRoot'] = '';
-      }
-      $cmds['GainUp'] = $cmds['GainRoot'].'Up';
-      $cmds['GainDown'] = $cmds['GainRoot'].'Down';
-      $cmds['GainAuto'] = 'gainAuto';
-      $cmds['GainMan'] = 'gainMan';
-    }
+    $this->addCapabilityCommands($cmds, 'Gain',
+      array('Up', 'Down'),
+      array('GainAuto'=>'gainAuto', 'GainMan'=>'gainMan'));
 
     if ( $this->CanMove() ) {
       if ( $this->CanMoveCon() ) {
@@ -230,14 +187,9 @@ class Control extends ZM_Object {
         Error('No move type selected. Please select Continuous, Relative, Absolute');
       }
 
-      $cmds['MoveUp'] = $cmds['MoveRoot'].'Up';
-      $cmds['MoveDown'] = $cmds['MoveRoot'].'Down';
-      $cmds['MoveLeft'] = $cmds['MoveRoot'].'Left';
-      $cmds['MoveRight'] = $cmds['MoveRoot'].'Right';
-      $cmds['MoveUpLeft'] = $cmds['MoveRoot'].'UpLeft';
-      $cmds['MoveUpRight'] = $cmds['MoveRoot'].'UpRight';
-      $cmds['MoveDownLeft'] = $cmds['MoveRoot'].'DownLeft';
-      $cmds['MoveDownRight'] = $cmds['MoveRoot'].'DownRight';
+      foreach (array('Up','Down','Left','Right','UpLeft','UpRight','DownLeft','DownRight') as $dir) {
+        $cmds['Move'.$dir] = $cmds['MoveRoot'].$dir;
+      }
     }
     return $cmds;
   } // end public function commands

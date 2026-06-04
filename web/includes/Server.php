@@ -22,14 +22,6 @@ class Server extends ZM_Object {
     'zmeventnotification'  => 0,
   );
 
-  public static function find( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
-
   public function Hostname($new = null) {
     if ($new != null)
       $this->{'Hostname'} = $new;

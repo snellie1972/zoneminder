@@ -11,118 +11,94 @@ require_once('Storage.php');
 require_once('Zone.php');
 
 class Monitor extends ZM_Object {
-protected static $FunctionTypes = null;
+private static $optionsCache = array();
+
+private static function getCachedOptions($key, $map) {
+  if (!isset(self::$optionsCache[$key])) {
+    $result = array();
+    foreach ($map as $k => $v) {
+      $result[$k] = is_callable($v) ? $v() : $v;
+    }
+    self::$optionsCache[$key] = $result;
+  }
+  return self::$optionsCache[$key];
+}
 
 public static function getFunctionTypes() {
-  if (!isset($FunctionTypes)) {
-    $FunctionTypes = array(
-      'None'    => translate('FnNone'),
-      'Monitor' => translate('FnMonitor'),
-      'Modect'  => translate('FnModect'),
-      'Record'  => translate('FnRecord'),
-      'Mocord'  => translate('FnMocord'),
-      'Nodect'  => translate('FnNodect')
-    );
-  }
-  return $FunctionTypes;
+  return self::getCachedOptions('FunctionTypes', array(
+    'None'    => function() { return translate('FnNone'); },
+    'Monitor' => function() { return translate('FnMonitor'); },
+    'Modect'  => function() { return translate('FnModect'); },
+    'Record'  => function() { return translate('FnRecord'); },
+    'Mocord'  => function() { return translate('FnMocord'); },
+    'Nodect'  => function() { return translate('FnNodect'); },
+  ));
 }
 
-protected static $CapturingOptions = null;
 public static function getCapturingOptions() {
-  if (!isset($CapturingOptions)) {
-    $CapturingOptions = array(
-        'None'=>translate('None'),
-        'Ondemand'  =>  translate('On Demand'),
-        'Always'    =>  translate('Always'),
-        );
-  }
-  return $CapturingOptions;
+  return self::getCachedOptions('CapturingOptions', array(
+    'None'     => function() { return translate('None'); },
+    'Ondemand' => function() { return translate('On Demand'); },
+    'Always'   => function() { return translate('Always'); },
+  ));
 }
 
-protected static $AnalysingOptions = null;
 public static function getAnalysingOptions() {
-  if (!isset($AnalysingOptions)) {
-    $AnalysingOptions = array(
-        'None'   => translate('None'),
-        'Always' => translate('Always'),
-        );
-  }
-  return $AnalysingOptions;
+  return self::getCachedOptions('AnalysingOptions', array(
+    'None'   => function() { return translate('None'); },
+    'Always' => function() { return translate('Always'); },
+  ));
 }
 
-protected static $AnalysisSourceOptions = null;
 public static function getAnalysisSourceOptions() {
-  if (!isset($AnalysisSourceOptions)) {
-    $AnalysisSourceOptions = array(
-        'Primary'   => translate('Primary'),
-        'Secondary' => translate('Secondary'),
-        );
-  }
-  return $AnalysisSourceOptions;
+  return self::getCachedOptions('AnalysisSourceOptions', array(
+    'Primary'   => function() { return translate('Primary'); },
+    'Secondary' => function() { return translate('Secondary'); },
+  ));
 }
 
-protected static $AnalysisImageOptions = null;
 public static function getAnalysisImageOptions() {
-  if (!isset($AnalysisImageOptions)) {
-    $AnalysisImageOptions = array(
-        'FullColour'   => translate('Full Colour'),
-        'YChannel' => translate('Y-Channel (Greyscale)'),
-        );
-  }
-  return $AnalysisImageOptions;
+  return self::getCachedOptions('AnalysisImageOptions', array(
+    'FullColour' => function() { return translate('Full Colour'); },
+    'YChannel'   => function() { return translate('Y-Channel (Greyscale)'); },
+  ));
 }
 
-protected static $RecordingOptions = null;
 public static function getRecordingOptions() {
-  if (!isset($RecordingOptions)) {
-    $RecordingOptions = array(
-        'None'     => translate('None'),
-        'OnMotion' => translate('On Motion / Trigger / etc'),
-        'Always'   => translate('Always'),
-        );
-  }
-  return $RecordingOptions;
+  return self::getCachedOptions('RecordingOptions', array(
+    'None'     => function() { return translate('None'); },
+    'OnMotion' => function() { return translate('On Motion / Trigger / etc'); },
+    'Always'   => function() { return translate('Always'); },
+  ));
 }
 
-protected static $RecordingSourceOptions = null;
 public static function getRecordingSourceOptions() {
-  if (!isset($RecordingSourceOptions)) {
-    $RecordingSourceOptions = array(
-        'Primary'   => translate('Primary'),
-        'Secondary' => translate('Secondary'),
-        'Both'      => translate('Both'),
-        );
-  }
-  return $RecordingSourceOptions;
+  return self::getCachedOptions('RecordingSourceOptions', array(
+    'Primary'   => function() { return translate('Primary'); },
+    'Secondary' => function() { return translate('Secondary'); },
+    'Both'      => function() { return translate('Both'); },
+  ));
 }
 
-protected static $DecodingOptions = null;
 public static function getDecodingOptions() {
-  if (!isset($DecodingOptions)) {
-    $DecodingOptions = array(
-        'None'      =>  translate('None'),
-        'Ondemand'  =>  translate('On Demand'),
-        'KeyFrames' =>  translate('KeyFrames Only'),
-        'KeyFrames+Ondemand' => translate('Keyframes + Ondemand'),
-        'Always'    =>  translate('Always'),
-        );
-  }
-  return $DecodingOptions;
+  return self::getCachedOptions('DecodingOptions', array(
+    'None'                => function() { return translate('None'); },
+    'Ondemand'            => function() { return translate('On Demand'); },
+    'KeyFrames'           => function() { return translate('KeyFrames Only'); },
+    'KeyFrames+Ondemand'  => function() { return translate('Keyframes + Ondemand'); },
+    'Always'              => function() { return translate('Always'); },
+  ));
 }
 
-protected static $Statuses = null;
 public static function getStatuses() {
-  if (!isset($Statuses)) {
-    $Statuses = array(
-      -1 => 'Unknown',
-      0 => 'Idle',
-      1 => 'PreAlarm',
-      2 => 'Alarm',
-      3 => 'Alert',
-      4 => 'Tape'
-    );
-  }
-  return $Statuses;
+  return self::getCachedOptions('Statuses', array(
+    -1 => 'Unknown',
+     0 => 'Idle',
+     1 => 'PreAlarm',
+     2 => 'Alarm',
+     3 => 'Alert',
+     4 => 'Tape',
+  ));
 }
 
   protected static $table = 'Monitors';
@@ -265,25 +241,11 @@ public static function getStatuses() {
   );
 
   public function Control() {
-    if (!property_exists($this, 'Control')) {
-      if ($this->ControlId())
-        $this->{'Control'} = Control::find_one(array('Id'=>$this->{'ControlId'}));
-
-      if (!(property_exists($this, 'Control') and $this->{'Control'}))
-        $this->{'Control'} = new Control();
-    }
-    return $this->{'Control'};
+    return $this->belongsTo('ZM\Control');
   }
 
   public function Server() {
-    if (!property_exists($this, 'Server')) {
-      if ($this->ServerId())
-        $this->{'Server'} = Server::find_one(array('Id'=>$this->{'ServerId'}));
-      if (!property_exists($this, 'Server')) {
-        $this->{'Server'} = new Server();
-      }
-    }
-    return $this->{'Server'};
+    return $this->belongsTo('ZM\Server');
   }
 
   public function __call($fn, array $args) {
@@ -416,14 +378,6 @@ public static function getStatuses() {
     }
     return $this->defaults[$field];
   } // end function SignalCheckColour
-
-  public static function find($parameters = array(), $options = array()) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one($parameters = array(), $options = array()) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
 
   function zmcControl($mode=false) {
     if (!(property_exists($this,'Id') and $this->{'Id'})) {

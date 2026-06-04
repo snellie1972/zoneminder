@@ -34,20 +34,8 @@ class Zone extends ZM_Object {
 			'ExtendAlarmFrames' => 0,
 			);
 
-  public static function find( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find(get_class(), $parameters, $options);
-  }
-
-  public static function find_one( $parameters = array(), $options = array() ) {
-    return ZM_Object::_find_one(get_class(), $parameters, $options);
-  }
   public function Monitor() {
-    if ( isset($this->{'MonitorId'}) ) {
-      $Monitor = Monitor::find_one(array('Id'=>$this->{'MonitorId'}));
-      if ( $Monitor )
-        return $Monitor;
-    }
-    return new Monitor();
+    return $this->belongsTo('ZM\Monitor');
   }
 
   public function Points() {
