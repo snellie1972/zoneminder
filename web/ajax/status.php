@@ -380,13 +380,14 @@ switch ( $_REQUEST['layout'] ) {
     header('Content-type: application/xml');
     echo('<?xml version="1.0" encoding="iso-8859-1"?>
       ');
-    echo '<'.strtolower($_REQUEST['entity']).'>
+    $entity = preg_replace('/[^a-zA-Z0-9_]/', '', $_REQUEST['entity']);
+    echo '<'.strtolower($entity).'>
 ';
     foreach ( $data as $key=>$value ) {
       $key = strtolower($key);
       echo "<$key>".htmlentities($value)."</$key>\n";
     }
-    echo '</'.strtolower($_REQUEST['entity']).">\n";
+    echo '</'.strtolower($entity).">\n";
     break;
   case 'json' :
     {

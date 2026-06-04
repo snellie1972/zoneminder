@@ -45,7 +45,7 @@ if ( $action == 'version' && isset($_REQUEST['option']) ) {
     } elseif ( $option == 'month' ) {
       $nextReminder += 30*24*60*60;
     }
-    dbQuery("UPDATE Config SET Value = '".$nextReminder."' WHERE Name = 'ZM_DYN_NEXT_REMINDER'");
+    dbQuery('UPDATE Config SET Value = ? WHERE Name = ?', array($nextReminder, 'ZM_DYN_NEXT_REMINDER'));
     break;
   case 'never' :
     dbQuery("UPDATE Config SET Value = '0' WHERE Name = 'ZM_CHECK_FOR_UPDATES'");

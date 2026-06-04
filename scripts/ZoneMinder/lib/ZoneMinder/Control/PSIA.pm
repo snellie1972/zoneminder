@@ -108,7 +108,7 @@ sub sendGetRequest {
         $result = !undef;
     } else {
         if ( $res->status_line() eq '401 Unauthorized' ) {
-            Error( "Error check failed, trying again: USERNAME: $USERNAME realm: $REALM password: " . $PASSWORD );
+            Error( "Error check failed, trying again: USERNAME: $USERNAME realm: $REALM" );
             Error("Content was " . $res->content() );
             my $res = $self->{ua}->request($req);
             if ( $res->is_success ) {
@@ -143,7 +143,7 @@ sub sendPutRequest {
         $result = !undef;
     } else {
         if ( $res->status_line() eq '401 Unauthorized' ) {
-            Error( "Error check failed, trying again: USERNAME: $USERNAME realm: $REALM password: " . $PASSWORD );
+            Error( "Error check failed, trying again: USERNAME: $USERNAME realm: $REALM" );
             Error("Content was " . $res->content() );
             my $res = $self->{ua}->request($req);
             if ( $res->is_success ) {
@@ -171,7 +171,7 @@ sub sendDeleteRequest {
         $result = !undef;
     } else {
         if ( $res->status_line() eq '401 Unauthorized' ) {
-            Error( "Error check failed, trying again: USERNAME: $USERNAME realm: $REALM password: " . $PASSWORD );
+            Error( "Error check failed, trying again: USERNAME: $USERNAME realm: $REALM" );
             Error("Content was " . $res->content() );
             my $res = $self->{ua}->request($req);
             if ( $res->is_success ) {

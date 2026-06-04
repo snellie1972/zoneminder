@@ -65,7 +65,8 @@ $eventsSql = 'SELECT *,
   WHERE 1 > 0 
 ';
 if ( !empty($user['MonitorIds']) ) {
-  $eventsSql .= ' AND MonitorId IN ('.$user['MonitorIds'].')';
+  $sanitized_ids = implode(',', array_map('intval', explode(',', $user['MonitorIds'])));
+  $eventsSql .= ' AND MonitorId IN ('.$sanitized_ids.')';
 }
 if ( count($selected_monitor_ids) ) {
   $eventsSql .= ' AND MonitorId IN ('.implode(',', $selected_monitor_ids).')';

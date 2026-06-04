@@ -25,7 +25,13 @@ if ( isset($_REQUEST['mid']) ) {
 } else if ( isset($_REQUEST['mids']) ) {
   $mids = $_REQUEST['mids'];
 } else {
-  $mids = dbFetchAll('SELECT Id FROM Monitors'.($user['MonitorIds'] ? 'WHERE Id IN ('.$user['MonitorIds'].')' : ''), 'Id');
+  if ($user['MonitorIds']) {
+    $monitor_ids = explode(',', $user['MonitorIds']);
+    $placeholders = implode(',', array_fill(0, count($monitor_ids), '?'));
+    $mids = dbFetchAll('SELECT Id FROM Monitors WHERE Id IN ('.$placeholders.')', 'Id', array_map('intval', $monitor_ids));
+  } else {
+    $mids = dbFetchAll('SELECT Id FROM Monitors', 'Id');
+  }
 }
 
 if ( !($mids and count($mids)) ) {

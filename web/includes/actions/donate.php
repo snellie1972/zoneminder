@@ -34,13 +34,16 @@ if ( $action == 'donate' && isset($_REQUEST['option']) ) {
       return;
     case 'hour' :
       $nextReminder += 60*60;
+      break;
     case 'day' :
       $nextReminder += 24*60*60;
+      break;
     case 'week' :
       $nextReminder += 7*24*60*60;
+      break;
     case 'month' :
       $nextReminder += 30*24*60*60;
-      dbQuery("UPDATE Config SET Value = '".$nextReminder."' WHERE Name = 'ZM_DYN_DONATE_REMINDER_TIME'");
+      dbQuery('UPDATE Config SET Value = ? WHERE Name = ?', array($nextReminder, 'ZM_DYN_DONATE_REMINDER_TIME'));
       break;
     case 'never' :
     case 'already' :
